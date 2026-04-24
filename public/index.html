@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F4">
+<title>あなたが主役の本タイトル - 乙@開発</title>
+<meta name="description" content="もしあなたの人生が1冊の本になったら。仮タイトルをランダムに生成します。">
+<meta property="og:title" content="あなたが主役の本タイトル">
+<meta property="og:description" content="もしあなたの人生が1冊の本になったら。仮タイトルをランダムに生成します。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F5F4; --surface: #FFFFFF; --surface-2: #EFEEEC; --surface-3: #E7E5E4;
+  --border: #D6D3D1; --border-strong: #A8A29E;
+  --text: #0A0A0A; --text-2: #262626; --dim: #57534E; --dim-2: #78716C;
+  --success: #047857; --danger: #B91C1C; --warning: #B45309;
+  --radius-sm: 4px; --radius: 6px; --radius-lg: 10px;
+  --duration: 160ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  --font-sans: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-num: "JetBrains Mono", "Inter", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tap: 48px; --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="dark"] {
+  --bg: #0A0A0A; --surface: #141414; --surface-2: #1A1A1A; --surface-3: #222222;
+  --border: #2A2A2A; --border-strong: #3F3F3F;
+  --text: #FAFAFA; --text-2: #E5E5E5; --dim: #A3A3A3; --dim-2: #737373;
+  --success: #34D399; --danger: #F87171; --warning: #FBBF24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+html, body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.005em; overscroll-behavior-y: none;
+}
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+button { font-family: inherit; font-size: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.app { flex: 1; display: flex; flex-direction: column; max-width: 540px; width: 100%; margin: 0 auto;
+  padding: clamp(12px, 4vw, 20px) clamp(16px, 5vw, 28px) 48px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 clamp(24px, 6vw, 36px); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; letter-spacing: -0.01em; color: var(--text); }
+.brand-mark { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 700; font-family: var(--font-num); letter-spacing: -0.02em; }
+.brand-meta { font-family: var(--font-mono); font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-left: 2px; }
+.icon-btn { width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: var(--radius); color: var(--dim); transition: background var(--duration) var(--ease), color var(--duration) var(--ease); -webkit-tap-highlight-color: transparent; }
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+.hero { margin-bottom: clamp(24px, 6vw, 36px); }
+.hero-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); margin-bottom: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.hero-eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--border-strong); }
+.hero h1 { font-size: clamp(26px, 7vw, 34px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 10px; color: var(--text); }
+.hero p { font-size: 14px; color: var(--dim); max-width: 42ch; line-height: 1.7; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: clamp(20px, 5vw, 28px); margin-bottom: 12px; position: relative; }
+.card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--text); opacity: 0.25; }
+
+.btn { width: 100%; min-height: 52px; padding: 0 20px; border-radius: var(--radius); font-size: 15px; font-weight: 600; letter-spacing: -0.005em; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease), transform 80ms var(--ease); user-select: none; -webkit-tap-highlight-color: transparent; font-family: var(--font-sans); }
+.btn:active { transform: scale(0.985); }
+.btn-primary { background: var(--text); color: var(--bg); }
+.btn-primary:hover { background: var(--text-2); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+.field { margin-bottom: 16px; }
+.field-label { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 8px; }
+.text-input { width: 100%; min-height: 96px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 15px; line-height: 1.6; outline: none; resize: vertical; transition: border-color var(--duration) var(--ease); font-family: var(--font-sans); }
+.text-input:focus { border-color: var(--text); }
+
+.result-big { font-family: var(--font-sans); font-size: clamp(22px, 6vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.4; text-align: center; color: var(--text); padding: clamp(28px, 7vw, 44px) clamp(16px, 5vw, 28px); }
+.result-num { font-family: var(--font-num); font-size: clamp(48px, 14vw, 72px); font-weight: 800; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); padding: clamp(28px, 7vw, 40px) 0; }
+.result-num .unit { font-size: 0.32em; font-weight: 500; color: var(--dim); margin-left: 0.14em; letter-spacing: 0; }
+
+.log-list { list-style: none; }
+.log-item { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.55; }
+.log-item:last-child { border-bottom: none; }
+.log-date { font-family: var(--font-mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; font-weight: 500; }
+.log-head { padding: 10px 16px; font-family: var(--font-mono); font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--border); background: var(--surface-2); font-weight: 500; }
+
+.footer { margin-top: auto; padding-top: 40px; font-family: var(--font-mono); font-size: 10px; color: var(--dim-2); text-align: center; text-transform: uppercase; letter-spacing: 0.1em; }
+.footer a { color: var(--dim); text-decoration: none; transition: color var(--duration) var(--ease); }
+.footer a:hover { color: var(--text); }
+
+.toast { position: fixed; bottom: calc(20px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 220ms var(--ease), transform 220ms var(--ease); z-index: 100; pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 768px) { .app { max-width: 100%; } }
+@media (max-width: 480px) {
+  :root { --tap: 52px; }
+  body { font-size: 14px; }
+  .app { padding: 12px 16px 40px; }
+  .hero h1 { font-size: clamp(24px, 8vw, 30px); }
+  .result-big { font-size: clamp(20px, 5.5vw, 24px); padding: 28px 16px; }
+  .result-num { font-size: clamp(44px, 14vw, 60px); }
+  .btn { min-height: 54px; font-size: 14.5px; padding: 0 16px; }
+  .footer { padding-top: 32px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@media (hover: none) { .btn-primary:hover { background: var(--text); } .btn-secondary:hover { background: var(--surface); border-color: var(--border); } .icon-btn:hover { background: transparent; color: var(--dim); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">本</div>
+      <span>YourBookTitle</span>
+      <span class="brand-meta">#84</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" aria-label="テーマ切替">
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+  <div class="hero">
+    <div class="hero-eyebrow">Your story's title</div>
+    <h1>あなたが主人公の<br>本のタイトル。</h1>
+    <p>もしあなたの人生が1冊の本になったら。仮タイトルをランダムに生成します。</p>
+  </div>
+
+  
+<div class="card">
+  <div class="result-big" id="resultDisplay">ボタンを押してください</div>
+</div>
+
+<button class="btn btn-primary" id="drawBtn">タイトルを引く</button>
+
+<div class="btn-row">
+  <button class="btn btn-secondary" id="shareBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    Xでシェア
+  </button>
+  <button class="btn btn-secondary" id="copyBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    コピー
+  </button>
+</div>
+
+
+  <footer class="footer">
+    <a href="https://x.com/otsu_dev" target="_blank" rel="noopener">100 Web Apps Challenge · #84</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const toast = $('toast');
+  const showToast = msg => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('show'), 1800); };
+  const applyTheme = t => { document.documentElement.setAttribute('data-theme', t); $('iconSun').hidden = t === 'dark'; $('iconMoon').hidden = t !== 'dark'; document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0A0A0A' : '#F5F5F4'); };
+  const savedTheme = localStorage.getItem('your-book-title-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+  $('themeToggle').addEventListener('click', () => { const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; localStorage.setItem('your-book-title-theme', next); applyTheme(next); });
+
+  
+  const ITEMS = ["『それでも、私は帰った』", "『今日も定時で、ありがとう』", "『平日の私』", "『コーヒーと月給の間』", "『名もなき達成』", "『静かな勝利』", "『それなりに、良い人生』", "『お疲れさまの系譜』", "『朝を選びつづけた日々』", "『30代、等身大の旅』", "『平穏という贅沢』", "『自分で選んだ全て』", "『地味だが続けた』", "『水曜日の勝者』", "『夕日を見る習慣』", "『一行の日記たち』", "『存在しただけで十分』", "『頼りなく、でも進んだ』"];
+  const result = $('resultDisplay');
+  let current = '';
+  const draw = () => {
+    let next = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    while (next === current && ITEMS.length > 1) next = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    current = next;
+    result.textContent = next;
+  };
+  $('drawBtn').addEventListener('click', draw);
+  draw();
+  const buildText = () => `あなたが主役の本：{item} #あなたの本タイトル`.replace('{item}', current);
+  $('shareBtn').addEventListener('click', () => { const text = buildText(); window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(location.origin)}`, '_blank', 'noopener'); });
+  $('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(buildText() + '\n' + location.origin); showToast('コピーしました'); } catch { showToast('コピー失敗'); } });
+
+})();
+</script>
+</body>
+</html>
